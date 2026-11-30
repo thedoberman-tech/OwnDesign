@@ -32,14 +32,15 @@ does not start, so a site with an empty configuration is never served. `.dockeri
 
 | Service | Variable | Value |
 |---|---|---|
-| backend | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | entered by the owner in the Railway dashboard |
-| backend | `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` | entered by the owner, marked sealed |
+| backend | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | from `backend/.env`, see below |
+| backend | `OPENAI_API_KEY` | not set: the consultant answers 503 until it is |
 | backend | `ALLOWED_ORIGINS` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` |
 | frontend | `API_URL` | `https://${{backend.RAILWAY_PUBLIC_DOMAIN}}` |
 | frontend | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | references to the backend's variables |
 
-The secret values are typed into Railway by the owner and never pass through Claude or the repository.
-Both environments point at the same Supabase project for now.
+The values come from the owner's Supabase project `home-design` (organisation "Doron Bareket ADV.", region
+eu-central-1). They were piped from the git-ignored `backend/.env` into `railway variable set --stdin`, so they
+were never printed. Both environments, local runs and the tests use that one project for now.
 
 ## Checking a deployment
 
@@ -52,13 +53,28 @@ key, that CORS allows the frontend and refuses another origin, that a protected 
 answers 401, and that the frontend does not serve its Dockerfile, package files or tests. It exits non-zero
 on any failure. The fetched `config.js` is only passed to `grep` on stdin, never to a shell.
 
+```sh
+cd backend && PYTHONPATH=. uv run python ../deploy/journey.py https://backend-dev-a2040203.up.railway.app
+```
+
+It needs `backend/.env` for the same Supabase project as the target backend.
+
 ## State on 2026-11-30
 
-- `dev`: configured from commit `e72e77a`. Both builds succeed. Both services stop at start until the owner
-  enters the Supabase values on the backend: the backend fails its health check (missing settings) and the
-  frontend refuses to start (empty `SUPABASE_URL`).
-- `production`: services and domains exist, no source yet. It is configured after `dev` passes the smoke
-  check and `dev` is merged into `main`.
+Both environments run commit `4f32cd1`, and each service has a GitHub deploy trigger on its branch.
+`deploy/smoke.sh`: 14 of 14 on each. `deploy/journey.py` (a signed-in API journey with throwaway test users,
+deleted afterwards): 6 of 6 on each.
+
+Before the Supabase values were set, the backend failed its health check and the frontend refused to
+start on an empty `SUPABASE_URL`, as designed. A frontend does not redeploy when a backend variable it
+references changes: redeploy it by hand.
+
+## GitHub access
+
+Railway deploys through the Railway GitHub app, installed on the owner's GitHub account with access to
+`OwnDesign` only. Without it `deploymentTriggerCreate` fails with "no one in the project has access to it",
+and setting `source.repo` alone deploys once but never on a push. Triggers are created per environment with
+`deploymentTriggerCreate` through `railway api`; `serviceConnect` has no environment scope.
 
 ## CLI notes
 

@@ -58,7 +58,10 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 
 ## Deployment
 
-- **Production shares the dev Supabase project.** Tests and CI create and delete accounts there (`@owndesign-test.example.com`), and a push to the fork's `dev` runs with the same secret key as production. Give production its own Supabase project before real users.
+- **Production shares one Supabase project with `dev`, local runs and the tests.** Tests create and delete accounts there (`@owndesign-test.example.com`), and a push to the fork's `dev` runs with the same secret key as production. Give production its own Supabase project before real users.
+- **The CI `ci` environment still points at nothing usable**: the old dev project's values, or none. Store the `home-design` URL, publishable key and a separate secret key there.
+- **Mark `SUPABASE_SECRET_KEY` sealed** in Railway, in both environments (dashboard only; the CLI cannot).
+- **`OPENAI_API_KEY` is not set** on Railway, so the consultant answers 503 there.
 - **Supabase auth URLs.** `site_url` and the redirect list in `supabase/config.toml` name only localhost, so confirmation and recovery links point there. Add the Railway frontend URLs when email confirmation is turned on.
 - **No deploy gate.** Railway deploys every push to the fork's `dev` and `main`; turn on "Wait for CI" once the CI `backend` job is green, and protect both branches in the fork.
 - **No response headers on the frontend.** Caddy sends no `frame-ancestors`, HSTS or `X-Content-Type-Options`; the meta CSP cannot set `frame-ancestors`, so pages can be framed.

@@ -212,3 +212,17 @@ Project created with environments `dev` and `production`, services `backend` and
 then renamed to `HOME DESIGN` at the owner's request. `dev` connected to the fork's `dev`: both builds succeed and
 both stop at start until the Supabase values are entered. "Wait for CI" left off. Pages: [deployment](deployment.md),
 [decisions](decisions.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Railway GitHub app, new Supabase project, both environments live
+Deploys never ran on a push: the Railway GitHub app was not installed. Installed with the owner's approval,
+`OwnDesign` only, and a GitHub trigger created per environment and service (`dev`, `main`). The app's Supabase
+project was in another account, so a new project `home-design` was created in the owner's organisation:
+six migrations and the auth settings applied, keys written to the git-ignored `backend/.env` and piped into
+Railway unseen. `dev` merged into `main` by fast-forward (`4f32cd1`) and `production` configured the same way.
+Pages: [deployment](deployment.md), [decisions](decisions.md), [open-items](open-items.md).
+
+## [2026-11-30] test | Deployment verified
+Backend 100 passed against `home-design` (E2E browser journeys and tenant-isolation tests included), frontend 57
+passed. `deploy/smoke.sh` 14 of 14 and `deploy/journey.py` 6 of 6 on both `dev` and `production`. Not done:
+signing in through the deployed pages in a browser; the API journey covers the same calls. Pages:
+[deployment](deployment.md), [testing](testing.md).

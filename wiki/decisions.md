@@ -17,8 +17,9 @@ Each line: the decision, who made it, why. Dates are in [log.md](log.md).
 - **The CI check reports only.** No branch protection for now.
 - **Railway hosts the app**: one project, environments `dev` (branch `dev`) and `production` (branch `main`), a `frontend` and a `backend` service in each ([deployment.md](deployment.md)).
 - **Railway builds from the owner's fork**, `thedoberman-tech/OwnDesign`, not the upstream repository.
-- **Both Railway environments use the existing dev Supabase project** for now. Production is a demonstration, not isolated.
-- **Railway service variables hold the backend secrets**, typed in by the user in the dashboard; the second approved exception to "secrets only in git-ignored files".
+- **A new Supabase project, `home-design`, in the owner's own organisation**, serves local runs, the tests and both Railway environments for now. The earlier dev project was in another account and not reachable. Production is a demonstration, not isolated.
+- **Railway service variables hold the backend secrets**; the second approved exception to "secrets only in git-ignored files". The owner then asked Claude to enter them; they were piped from `backend/.env`, never printed.
+- **The Railway GitHub app has access to `OwnDesign` only**, installed with the owner's approval.
 
 
 ## By Claude (open to change)
