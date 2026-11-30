@@ -191,3 +191,24 @@ and the comparison and the 3D walkthrough can be open at once. No security findi
 reads through RLS. Its wiki recorded "the app is for customers, not internal designers" as the user's decision;
 not adopted. A comment on the pull request lists what blocks it; its base was changed from `main` to `dev`.
 Nothing of it is on `dev`.
+
+## [2026-11-30] plan | Railway deployment
+Approved: one Railway project, `dev` from branch `dev` and `production` from `main`, a frontend and a backend
+service in each, built from the owner's fork. Both environments use the dev Supabase project; the owner enters
+the backend secrets in Railway. Pages: [deployment](deployment.md), [decisions](decisions.md).
+
+## [2026-11-30] build | Frontend deployment files and smoke check
+`frontend/Dockerfile` (Caddy, writes `js/config.js` at start, refuses to start without its variables),
+`frontend/.dockerignore`, `deploy/smoke.sh`. Commits `2de5493`, `e72e77a`. Frontend 57 passed, backend 22 passed /
+78 skipped (no Supabase config on this machine). Pages: [deployment](deployment.md).
+
+## [2026-11-30] security | Review of the deployment plan and files
+Security-reviewer agent: no critical or high finding. Fixed: the smoke script could run commands from a fetched
+`config.js`; it now also looks for an OpenAI key. The `security-review` skill could not run (it expects a remote
+named `origin`), so the two commits were read by hand. Pages: [security](security.md), [open-items](open-items.md).
+
+## [2026-11-30] infra | Railway project, `dev` configured
+Project created with environments `dev` and `production`, services `backend` and `frontend`, four Railway domains,
+then renamed to `HOME DESIGN` at the owner's request. `dev` connected to the fork's `dev`: both builds succeed and
+both stop at start until the Supabase values are entered. "Wait for CI" left off. Pages: [deployment](deployment.md),
+[decisions](decisions.md), [open-items](open-items.md).

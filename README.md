@@ -52,6 +52,11 @@ First E2E run needs `uv run playwright install chromium`.
 GitHub Actions runs both suites on every push to `dev` and `main`; a pull request runs the frontend tests and
 the backend tests that need no secrets (`.github/workflows/ci.yml`, `wiki/testing.md`).
 
+## Deployment
+
+Railway, two environments (`dev` from branch `dev`, `production` from `main`), a frontend and a backend
+service in each. Layout, variables and the smoke check: `wiki/deployment.md`.
+
 ## Database and auth settings
 
 ```sh
@@ -67,4 +72,4 @@ site URL is `localhost:5500`. Production needs confirmation on, custom SMTP, and
 
 Design brief, moodboards, AI consultant, renderings, budget, dossier, messaging and tasks, studio
 branding, invitation emails (the designer copies an invite link), per-project team permissions,
-Railway deployment files, rate limiting, subscriptions and credits.
+rate limiting, subscriptions and credits.

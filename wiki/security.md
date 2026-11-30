@@ -67,6 +67,24 @@ executes that code with the service key.
 What remains: the CI key is still a service key on the dev project; logs are public and GitHub masks exact
 secret strings only, so a failing test's traceback is visible to everyone. See [open-items.md](open-items.md).
 
+## Deployment on Railway
+
+Sources: `frontend/Dockerfile`, `frontend/.dockerignore`, `deploy/smoke.sh`, [deployment.md](deployment.md).
+A security-reviewer agent read the plan and the files before any secret was set. No critical or high finding.
+
+Fixed: the smoke script pasted the fetched `config.js` into a shell heredoc, so a hostile response could run
+commands on the operator's machine; it now reaches `grep` on stdin only. The check also looks for an OpenAI
+key and fails on an empty response.
+
+Checked, no finding: after `.dockerignore` the image serves only tracked, already public HTML, CSS, JS, images
+and vendored libraries; CORS allows exactly the frontend origin and falls back to localhost when the variable
+is empty; the `config.js` writer uses `printf %s`, so variable values are not interpreted; nothing reads the
+client IP, so forwarded headers cannot be spoofed into a decision.
+
+The backend secrets are typed into Railway by the owner, not passed through Claude. Not fixed: see
+"Deployment" in [open-items.md](open-items.md) (shared Supabase project, no deploy gate, no response
+headers, public API docs, OpenAI budget).
+
 ## Review of the 3D walkthrough (pull request #14)
 
 Reviewed again here before merging, by reading and by a security-reviewer agent: no critical or high finding.

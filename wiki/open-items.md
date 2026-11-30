@@ -54,8 +54,18 @@ Studio branding, project dossier and export, 3D renderings: designs are in
 - Turn email confirmation on and configure SMTP. While it is off, someone can register with another person's address and it is shown to the designer as the client's email.
 - Rate limiting on the API.
 - `connect-src` in the content security policy, per environment.
-- Railway deployment files and environments.
 - Sign-out does not invalidate an already issued token before it expires.
+
+## Deployment
+
+- **Production shares the dev Supabase project.** Tests and CI create and delete accounts there (`@owndesign-test.example.com`), and a push to the fork's `dev` runs with the same secret key as production. Give production its own Supabase project before real users.
+- **Supabase auth URLs.** `site_url` and the redirect list in `supabase/config.toml` name only localhost, so confirmation and recovery links point there. Add the Railway frontend URLs when email confirmation is turned on.
+- **No deploy gate.** Railway deploys every push to the fork's `dev` and `main`; turn on "Wait for CI" once the CI `backend` job is green, and protect both branches in the fork.
+- **No response headers on the frontend.** Caddy sends no `frame-ancestors`, HSTS or `X-Content-Type-Options`; the meta CSP cannot set `frame-ancestors`, so pages can be framed.
+- **API docs are public**: `/docs`, `/redoc` and `/openapi.json` answer on the deployed backend.
+- **OpenAI spend.** Sign-ups are free and unconfirmed and the message cap is per user, so a public deploy needs a hard monthly budget on the OpenAI key.
+- `caddy:2-alpine` is a floating tag; pin it by digest.
+- **Keep the fork in sync** with the upstream repository: only the fork deploys.
 
 ## CI
 

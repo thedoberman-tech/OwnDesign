@@ -15,6 +15,10 @@ Each line: the decision, who made it, why. Dates are in [log.md](log.md).
 - **Tests run in GitHub Actions**, the Supabase-backed ones included. The three Supabase values are kept as secrets of the GitHub environment `ci`; this is the one approved exception to "secrets only in git-ignored files".
 - **A separate Supabase secret key for CI**, created and entered by the user, so it can be revoked without breaking local work.
 - **The CI check reports only.** No branch protection for now.
+- **Railway hosts the app**: one project, environments `dev` (branch `dev`) and `production` (branch `main`), a `frontend` and a `backend` service in each ([deployment.md](deployment.md)).
+- **Railway builds from the owner's fork**, `thedoberman-tech/OwnDesign`, not the upstream repository.
+- **Both Railway environments use the existing dev Supabase project** for now. Production is a demonstration, not isolated.
+- **Railway service variables hold the backend secrets**, typed in by the user in the dashboard; the second approved exception to "secrets only in git-ignored files".
 
 
 ## By Claude (open to change)
@@ -28,6 +32,8 @@ Each line: the decision, who made it, why. Dates are in [log.md](log.md).
 - **Consultant memory policy** (PRD 5.4 leaves it open): messages are stored per project and user, private to that user, capped at 30 a day per user. A failed OpenAI call still uses a slot because it may have been billed.
 - **Images go through the backend**, not directly to storage, so type, size, count and access are checked in one place.
 - **Later-phase widgets shown in Stitch are left out** (AI advisor, credits, budget, compliance badges) so the UI shows no fake data.
+- **The frontend is served by Caddy from a Dockerfile** that writes `js/config.js` at start. Railway's auto-detection would have read `frontend/package.json` as a Node app.
+- **Railway's "Wait for CI" is off** while the CI `backend` job fails for lack of its key: with it on, every deploy would be skipped.
 - **Pull requests never get secrets**; the full suite runs on push to `dev`/`main` only ([testing.md](testing.md)). Came out of the security review of the CI plan.
 
 ## From merged pull requests

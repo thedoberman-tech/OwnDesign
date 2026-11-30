@@ -1,0 +1,73 @@
+# Deployment (Railway)
+
+Sources: `frontend/Dockerfile`, `frontend/.dockerignore`, `deploy/smoke.sh`, the Railway project `HOME DESIGN`
+(read with `railway environment config --json`). Decisions: [decisions.md](decisions.md). Gaps:
+[open-items.md](open-items.md).
+
+## Layout
+
+One Railway project, `HOME DESIGN`, with two environments. Each has the same two services, built from the
+owner's fork `thedoberman-tech/OwnDesign` on GitHub. A push to the branch deploys that environment.
+
+| Environment | Branch | Frontend | Backend |
+|---|---|---|---|
+| `dev` | `dev` | https://frontend-dev-be121131.up.railway.app | https://backend-dev-a2040203.up.railway.app |
+| `production` | `main` | https://frontend-production-e0a0e22b.up.railway.app | https://backend-production-9902c3d4.up.railway.app |
+
+The fork is the source, not the upstream repository. Changes reach Railway only when they are pushed to the
+fork's `dev` or `main`.
+
+## Services
+
+**backend**: root directory `/backend`, built by Railpack from `pyproject.toml` and `uv.lock`.
+Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Health check: `/health`.
+
+**frontend**: root directory `/frontend`, built from `frontend/Dockerfile` (Caddy). Railway finds the Dockerfile in the root directory by itself; the
+builder setting still reads `RAILPACK` and did not keep `DOCKERFILE`, so renaming or moving the file breaks the build. `js/config.js` is
+git-ignored, so the container writes it at start from three variables. If one is missing, the container
+does not start, so a site with an empty configuration is never served. `.dockerignore` keeps tests,
+`node_modules`, `package*.json` and any local `js/config.js` out of the image.
+
+## Variables (names only)
+
+| Service | Variable | Value |
+|---|---|---|
+| backend | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | entered by the owner in the Railway dashboard |
+| backend | `SUPABASE_SECRET_KEY`, `OPENAI_API_KEY` | entered by the owner, marked sealed |
+| backend | `ALLOWED_ORIGINS` | `https://${{frontend.RAILWAY_PUBLIC_DOMAIN}}` |
+| frontend | `API_URL` | `https://${{backend.RAILWAY_PUBLIC_DOMAIN}}` |
+| frontend | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | references to the backend's variables |
+
+The secret values are typed into Railway by the owner and never pass through Claude or the repository.
+Both environments point at the same Supabase project for now.
+
+## Checking a deployment
+
+```sh
+deploy/smoke.sh https://frontend-dev-be121131.up.railway.app https://backend-dev-a2040203.up.railway.app
+```
+
+It checks the health route, that `config.js` names this backend and holds a publishable key but no secret
+key, that CORS allows the frontend and refuses another origin, that a protected route without a token
+answers 401, and that the frontend does not serve its Dockerfile, package files or tests. It exits non-zero
+on any failure. The fetched `config.js` is only passed to `grep` on stdin, never to a shell.
+
+## State on 2026-11-30
+
+- `dev`: configured from commit `e72e77a`. Both builds succeed. Both services stop at start until the owner
+  enters the Supabase values on the backend: the backend fails its health check (missing settings) and the
+  frontend refuses to start (empty `SUPABASE_URL`).
+- `production`: services and domains exist, no source yet. It is configured after `dev` passes the smoke
+  check and `dev` is merged into `main`.
+
+## CLI notes
+
+With Railway CLI 5.75.0, `railway environment edit --service-config <svc> <path> <value>` exits 0 and changes
+nothing. Send a JSON patch on stdin instead (`{"services":{"<service-id>":{...}}}`) and read the result back
+with `railway environment config --environment <env> --json`. The CLI has no project rename; it is a
+`projectUpdate` mutation through `railway api`.
+
+## Redeploying
+
+Push to the fork's branch, or `railway redeploy --service <svc> --environment <env>`. Follow the deployment
+with `railway deployment list --service <svc> --environment <env> --json` until it reads `SUCCESS`.
