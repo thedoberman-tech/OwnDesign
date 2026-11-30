@@ -21,9 +21,8 @@ check "backend /health is ok"                 sh -c "curl -s -m 20 '$BACK/health
 check "frontend / answers 200"                is 200 "$FRONT/"
 check "config.js points at this backend"      grep -qF "apiUrl: \"$BACK\"" <<<"$config"
 check "config.js has a publishable key"       grep -qE 'supabasePublishableKey: "[^"]{20,}"' <<<"$config"
-check "config.js holds no secret key"         sh -c '! grep -qE "sb_secret_|service_role" <<EOT
-'"$config"'
-EOT'
+# The fetched file is only ever passed on stdin, never pasted into a command.
+check "config.js holds no secret key"         sh -c 'c=$(cat); [ -n "$c" ] && ! printf %s "$c" | grep -qE "sb_secret_|service_role|\"sk-"' <<<"$config"
 check "API allows the frontend origin"        [ "$(preflight "$FRONT")" = "$FRONT" ]
 check "API refuses a foreign origin"          [ -z "$(preflight https://evil.example)" ]
 check "API without a token answers 401"       is 401 "$BACK/v1/projects"
