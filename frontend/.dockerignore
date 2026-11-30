@@ -1,0 +1,7 @@
+node_modules
+tests
+__pycache__
+package*.json
+Dockerfile
+.dockerignore
+js/config.js
